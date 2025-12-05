@@ -191,7 +191,8 @@ class FMALLOCTransformerModel(TransformerModel):
         if not os.path.exists(cfg.pretrained_transformer_path):
             print("Pretrained model not found: {}".format(cfg.pretrained_transformer_path))
         else:
-            state = checkpoint_utils.load_checkpoint_to_cpu(cfg.pretrained_transformer_path)
+            # Use weights_only=False for PyTorch 2.6+ compatibility with older checkpoints
+            state = torch.load(cfg.pretrained_transformer_path, map_location='cpu', weights_only=False)
             pretrained_state_dict = state['model']
             model.load_state_dict(pretrained_state_dict, strict=False)
             print("Load pretrained model from {}".format(cfg.pretrained_transformer_path))
@@ -210,7 +211,7 @@ class FMALLOCTransformerModel(TransformerModel):
                 print("General domain mask not found: {}".format(cfg.general_domain_mask_path))
             else:
 
-                mask = torch.load(cfg.general_domain_mask_path)
+                mask = torch.load(cfg.general_domain_mask_path, weights_only=False)
                 task_num = cfg.hat.task_num
                 for key in mask.keys():
                     name = key.replace('ffn_mask', 'ffn_hat.task_embedding.weight')                    
